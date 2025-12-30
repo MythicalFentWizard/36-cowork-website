@@ -4,7 +4,20 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from .models import Space, Booking
 from .utils import check_availability
-from .forms import BookingForm
+from .forms import BookingForm, SignUpForm
+
+def signup_view(request):
+    from django.contrib.auth import login
+    if request.method == 'POST':
+        form = SignUpForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            messages.success(request, "ثبت نام با موفقیت انجام شد!")
+            return redirect('management:floor_plan')
+    else:
+        form = SignUpForm()
+    return render(request, 'registration/signup.html', {'form': form})
 
 def floor_plan(request):
     """Renders the interactive floor plan."""

@@ -34,9 +34,42 @@ class Space(models.Model):
     def __str__(self):
         return f"{self.name} ({self.get_zone_display()})"
 
+def validate_iranian_national_code(code):
+    if not code.isdigit():
+        raise ValidationError(_("National ID must contain only digits."))
+        
+    code_len = len(code)
+    if code_len > 10 or code_len < 8:
+        raise ValidationError(_("National ID length must be between 8 and 10 digits."))
+
+    if len(set(code)) == 1:
+        raise ValidationError(_("Invalid National ID."))
+
+    if len(code) < 10:
+        code = code.zfill(10)
+
+    factors = [10, 9, 8, 7, 6, 5, 4, 3, 2]
+    checksum = sum(int(code[i]) * factors[i] for i in range(len(code) - 1))
+    remainder = checksum % 11
+    last_digit = int(code[-1])
+
+    if remainder < 2:
+        if remainder != last_digit:
+            raise ValidationError(_("Invalid National ID checksum."))
+    else:
+        if 11 - remainder != last_digit:
+            raise ValidationError(_("Invalid National ID checksum."))
+
 class UserProfile(models.Model):
+    class Gender(models.TextChoices):
+        MALE = 'male', _('Male')
+        FEMALE = 'female', _('Female')
+        OTHER = 'other', _('Other')
+
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
-    phone_number = models.CharField(max_length=15, blank=True)
+    phone_number = models.CharField(max_length=15, unique=True, help_text=_("09xxxxxxxxx"))
+    national_id = models.CharField(max_length=10, unique=True, validators=[validate_iranian_national_code], null=True, blank=True)
+    gender = models.CharField(max_length=10, choices=Gender.choices, default=Gender.MALE)
     national_id_image = models.ImageField(upload_to='id_cards/', blank=True, null=True)
     is_verified = models.BooleanField(default=False)
 

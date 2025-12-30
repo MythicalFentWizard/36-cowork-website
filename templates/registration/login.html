@@ -30,6 +30,10 @@
             <button type="submit" class="login-submit-btn">ورود</button>
             
             <input type="hidden" name="next" value="{{ next }}">
+
+            <div style="margin-top: 20px; font-size: 0.9rem;">
+                <a href="{% url 'password_reset' %}" style="color: var(--text-secondary); text-decoration: none;">رمز عبور را فراموش کرده‌اید؟</a>
+            </div>
         </form>
     </div>
 </div>
