@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+
+{% block title %}نقطه فروش (POS) | فضای کار اشتراکی{% endblock %}
+
+{% block content %}
+<div class="pos-container">
+    
+    <!-- Left: Menu Grid -->
+    <div class="pos-menu">
+        <div class="category-tabs">
+            <button class="cat-tab active" onclick="filterCategory('all')">همه</button>
+            {% for category in categories %}
+            <button class="cat-tab" onclick="filterCategory('cat-{{ category.id }}')">{{ category.name }}</button>
+            {% endfor %}
+        </div>
+
+        <div class="pos-items-grid">
+            {% for category in categories %}
+                {% for item in category.items.all %}
+                {% if item.is_available %}
+                <div class="pos-item-card cat-{{ category.id }}" onclick="addToCart('{{ item.id }}', '{{ item.name }}', {{ item.price }})">
+                    <div class="item-name">{{ item.name }}</div>
+                    <div class="item-price">{{ item.price }}</div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Right: Order Summary Form -->
+    <div class="pos-sidebar">
+        <h2 class="sidebar-title">سفارش جدید</h2>
+        
+        <form method="post" id="orderForm">
+            {% csrf_token %}
+            
+            <div class="form-section">
+                <div class="form-group">
+                    {{ form.user.label_tag }}
+                    {{ form.user }}
+                </div>
+                <div class="form-group">
+                    {{ form.table_number.label_tag }}
+                    {{ form.table_number }}
+                </div>
+            </div>
+
+            <div class="cart-items" id="cartItems">
+                <!-- Cart items injected by JS -->
+                <div class="empty-cart-msg">هیچ آیتمی انتخاب نشده</div>
+            </div>
+
+            <div class="cart-total">
+                <span>جمع کل:</span>
+                <span id="totalPrice">0</span> <small>تومان</small>
+            </div>
+
+            <button type="submit" class="submit-order-btn">ثبت سفارش</button>
+        </form>
+    </div>
+</div>
+
+<style>
+    .pos-container {
+        display: flex;
+        height: calc(100vh - 100px); /* Adjust based on header/nav */
+        gap: 20px;
+    }
+
+    /* Menu Section */
+    .pos-menu {
+        flex: 2;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .category-tabs {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+        scrollbar-width: none;
+    }
+
+    .cat-tab {
+        padding: 10px 20px;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        white-space: nowrap;
+        cursor: pointer;
+        font-family: inherit;
+        color: var(--text-secondary);
+        transition: all 0.2s;
+    }
+
+    .cat-tab.active, .cat-tab:hover {
+        background: var(--primary-color);
+        color: white;
+        border-color: var(--primary-color);
+    }
+
+    .pos-items-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 15px;
+        overflow-y: auto;
+        padding: 5px;
+    }
+
+    .pos-item-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 15px;
+        cursor: pointer;
+        transition: transform 0.1s, box-shadow 0.1s;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 80px;
+    }
+
+    .pos-item-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        border-color: var(--primary-color);
+    }
+
+    .pos-item-card:active {
+        transform: scale(0.98);
+    }
+
+    .item-name { font-weight: 600; font-size: 0.9rem; line-height: 1.3; }
+    .item-price { font-size: 0.85rem; color: var(--text-secondary); margin-top: auto; }
+
+    /* Sidebar Section */
+    .pos-sidebar {
+        flex: 1;
+        min-width: 300px;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        display: flex;
+        flex-direction: column;
+        padding: 20px;
+    }
+
+    .sidebar-title { margin-top: 0; font-size: 1.2rem; color: var(--text-primary); border-bottom: 1px solid #f1f5f9; padding-bottom: 15px; }
+
+    .form-section { margin-bottom: 20px; }
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 5px; }
+    .form-control { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; box-sizing: border-box; }
+
+    .cart-items {
+        flex: 1;
+        overflow-y: auto;
+        border-top: 1px solid #f1f5f9;
+        border-bottom: 1px solid #f1f5f9;
+        padding: 10px 0;
+    }
+
+    .cart-item-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px dashed #f1f5f9;
+    }
+
+    .cart-item-info { flex: 1; }
+    .cart-item-name { font-size: 0.9rem; font-weight: 600; }
+    .cart-item-price { font-size: 0.8rem; color: #888; }
+    
+    .cart-controls { display: flex; align-items: center; gap: 8px; }
+    .qty-btn { width: 24px; height: 24px; border-radius: 50%; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1rem; color: var(--text-primary); }
+    .qty-btn:hover { background: #f1f5f9; }
+    .qty-display { font-weight: bold; width: 20px; text-align: center; }
+
+    .cart-total {
+        padding: 20px 0;
+        display: flex;
+        justify-content: space-between;
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: var(--accent-green);
+    }
+
+    .submit-order-btn {
+        width: 100%;
+        padding: 15px;
+        background: var(--accent-blue);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    .submit-order-btn:hover { filter: brightness(1.1); }
+    .empty-cart-msg { text-align: center; color: #aaa; margin-top: 50px; }
+    
+    .hidden { display: none; }
+</style>
+
+<script>
+    let cart = {}; // { itemId: {name, price, qty} }
+
+    function filterCategory(catClass) {
+        document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+        event.target.classList.add('active');
+        
+        const items = document.querySelectorAll('.pos-item-card');
+        items.forEach(item => {
+            if (catClass === 'all' || item.classList.contains(catClass)) {
+                item.style.display = 'flex';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    }
+
+    function addToCart(id, name, price) {
+        if (cart[id]) {
+            cart[id].qty++;
+        } else {
+            cart[id] = { name: name, price: price, qty: 1 };
+        }
+        renderCart();
+    }
+
+    function changeQty(id, delta) {
+        if (cart[id]) {
+            cart[id].qty += delta;
+            if (cart[id].qty <= 0) {
+                delete cart[id];
+            }
+            renderCart();
+        }
+    }
+
+    function renderCart() {
+        const container = document.getElementById('cartItems');
+        container.innerHTML = '';
+        
+        let total = 0;
+        let hasItems = false;
+
+        for (const [id, item] of Object.entries(cart)) {
+            hasItems = true;
+            total += item.price * item.qty;
+
+            const div = document.createElement('div');
+            div.className = 'cart-item-row';
+            div.innerHTML = `
+                <div class="cart-item-info">
+                    <div class="cart-item-name">${item.name}</div>
+                    <div class="cart-item-price">${item.price} تومان</div>
+                </div>
+                <div class="cart-controls">
+                    <button type="button" class="qty-btn" onclick="changeQty('${id}', -1)">-</button>
+                    <span class="qty-display">${item.qty}</span>
+                    <button type="button" class="qty-btn" onclick="changeQty('${id}', 1)">+</button>
+                </div>
+                <input type="hidden" name="items" value="${id}">
+                <input type="hidden" name="quantities" value="${item.qty}">
+            `;
+            container.appendChild(div);
+        }
+
+        if (!hasItems) {
+            container.innerHTML = '<div class="empty-cart-msg">هیچ آیتمی انتخاب نشده</div>';
+        }
+
+        document.getElementById('totalPrice').textContent = total.toLocaleString();
+    }
+</script>
+{% endblock %}

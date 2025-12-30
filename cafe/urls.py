@@ -11,5 +11,6 @@ urlpatterns = [
     path('api/', include(router.urls)),
     path('menu/', views.menu_list, name='menu_list'),
     path('dashboard/', views.barista_dashboard, name='barista_dashboard'),
+    path('order/create/', views.create_order, name='create_order'),
     path('order/<int:order_id>/update/', views.update_order_status, name='update_order_status'),
 ]

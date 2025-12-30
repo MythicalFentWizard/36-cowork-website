@@ -6,7 +6,7 @@
 <div class="dashboard-header">
     <h1>داشبورد باریستا</h1>
     <div class="legend">
-        <span style="color: var(--accent-blue);">سفارش‌های فعال</span>
+        <a href="{% url 'create_order' %}" class="new-order-btn">+ سفارش جدید</a>
     </div>
 </div>
 
@@ -131,12 +131,50 @@
 
     .action-btn:hover { opacity: 0.9; }
 
-    .no-orders {
-        grid-column: 1 / -1;
-        text-align: center;
-        padding: 50px;
-        color: var(--text-secondary);
-        font-size: 1.2rem;
-    }
-</style>
-{% endblock %}
+        .no-orders {
+
+            grid-column: 1 / -1;
+
+            text-align: center;
+
+            padding: 50px;
+
+            color: var(--text-secondary);
+
+            font-size: 1.2rem;
+
+        }
+
+    
+
+        .new-order-btn {
+
+            background: var(--accent-green);
+
+            color: white;
+
+            padding: 8px 16px;
+
+            border-radius: 8px;
+
+            text-decoration: none;
+
+            font-weight: bold;
+
+            font-size: 0.9rem;
+
+            display: inline-flex;
+
+            align-items: center;
+
+            transition: filter 0.2s;
+
+        }
+
+        .new-order-btn:hover { filter: brightness(1.1); }
+
+    </style>
+
+    {% endblock %}
+
+    
