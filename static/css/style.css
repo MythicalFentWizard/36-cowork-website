@@ -1,14 +1,14 @@
 :root {
-    --bg-dark: #f8fafc;       /* Light Slate 50 */
-    --sidebar-bg: #ffffff;    /* White */
-    --card-glass: rgba(255, 255, 255, 0.9);
-    --border-glass: rgba(0, 0, 0, 0.08);
-    --accent-blue: #0ea5e9;   /* Sky 500 */
-    --accent-green: #10b981;  /* Emerald 500 */
-    --accent-red: #ef4444;    /* Red 500 */
-    --text-primary: #1e293b;  /* Slate 800 */
-    --text-secondary: #64748b; /* Slate 500 */
-    --primary-color: #a77d54; /* Latte Darker */
+    --bg-dark: #0f172a;       /* Slate 900 */
+    --sidebar-bg: #1e293b;    /* Slate 800 */
+    --card-glass: rgba(30, 41, 59, 0.9);
+    --border-glass: rgba(255, 255, 255, 0.1);
+    --accent-blue: #38bdf8;   /* Sky 400 */
+    --accent-green: #34d399;  /* Emerald 400 */
+    --accent-red: #f87171;    /* Red 400 */
+    --text-primary: #f1f5f9;  /* Slate 100 */
+    --text-secondary: #94a3b8; /* Slate 400 */
+    --primary-color: #d4a373; /* Latte Lighter for Dark Mode */
 }
 
 body {
@@ -17,9 +17,32 @@ body {
     font-family: 'Vazirmatn', 'Inter', sans-serif;
     margin: 0;
     display: flex;
-    height: 100vh;
-    overflow: hidden;
+    height: 100vh; /* Default to full height app */
+    overflow: hidden; /* Dashboard style on Desktop */
     direction: rtl; /* Global RTL */
+}
+
+/* Responsive Scroll Fix */
+@media (max-width: 1024px) {
+    body {
+        height: auto;
+        overflow: auto; /* Allow native scroll on mobile/tablet */
+        flex-direction: column;
+    }
+    .sidebar {
+        width: 100%;
+        height: auto;
+        border-left: none;
+        border-bottom: 1px solid var(--border-glass);
+    }
+    .content-wrapper {
+        height: auto;
+        overflow: visible; /* Let body handle scroll */
+    }
+    .floor-grid {
+        /* Allow horizontal scroll for grid on mobile */
+        overflow-x: auto;
+    }
 }
 
 /* Sidebar */
@@ -171,18 +194,28 @@ body {
 
 .floor-grid {
     display: grid;
-    /* 12 x 12 Grid System */
-    grid-template-columns: repeat(12, 60px); 
-    grid-template-rows: repeat(12, 60px);
-    gap: 12px;
+    /* 12 Columns, 24 Rows to fit the detailed plan */
+    grid-template-columns: repeat(12, minmax(40px, 1fr)); 
+    grid-template-rows: repeat(24, minmax(40px, 1fr));
+    gap: 8px;
     position: relative;
+    aspect-ratio: 12 / 24; /* Keep aspect ratio roughly consistent */
+    width: 100%;
+    max-width: 800px; /* Prevent it from getting too huge */
+    
+    /* Background Image for Context */
+    background-image: url('../img/final-floor-plan.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0.95; /* Slight transparency if needed, but usually full opacity is better if items are overlays */
 }
 
 /* Space Unit Styling */
 .space-unit {
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
+    background: var(--sidebar-bg);
+    border: 1px solid var(--border-glass);
+    border-radius: 6px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -191,6 +224,7 @@ body {
     transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
     position: relative;
     color: var(--text-primary);
+    overflow: hidden; /* Prevent content spill */
 }
 
 .space-unit:hover {
@@ -215,21 +249,35 @@ body {
 }
 
 .space-icon {
-    font-size: 1.2rem;
-    margin-bottom: 4px;
+    font-size: 1rem;
+    margin-bottom: 2px;
     opacity: 0.8;
 }
 
 .space-label {
-    font-size: 0.7rem;
+    font-size: 0.6rem;
     font-weight: 600;
     text-align: center;
+    white-space: nowrap;
 }
 
-/* Zone B (Long Table) */
-.zone-B_long_table {
+/* Zone Styles */
+.zone-long_table {
     border-radius: 4px;
-    background: rgba(56, 189, 248, 0.1);
+    background: rgba(56, 189, 248, 0.05);
+}
+
+.zone-private {
+    background: rgba(167, 125, 84, 0.1); /* Primary color tint */
+    border: 1px solid var(--primary-color);
+}
+
+.zone-classroom {
+    background: rgba(16, 185, 129, 0.05);
+}
+
+.zone-monthly {
+    border-style: dashed;
 }
 
 /* Tooltip Styling */

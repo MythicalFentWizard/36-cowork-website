@@ -15,20 +15,41 @@ class MenuItemViewSet(viewsets.ReadOnlyModelViewSet):
 
 class CafeOrderViewSet(viewsets.ModelViewSet):
     serializer_class = CafeOrderSerializer
-    permission_classes = [permissions.IsAuthenticated] # For now, require login
+    
+    def get_permissions(self):
+        if self.action == 'create':
+            return [permissions.AllowAny()]
+        return [permissions.IsAuthenticated()]
 
     def get_queryset(self):
-        # Users see only their orders
-        return CafeOrder.objects.filter(user=self.request.user).order_by('-created_at')
+        # Users see only their orders. Guests see nothing via list API for now (security).
+        if self.request.user.is_authenticated:
+            return CafeOrder.objects.filter(user=self.request.user).order_by('-created_at')
+        return CafeOrder.objects.none()
 
     def perform_create(self, serializer):
-        # Automatically set the user
-        serializer.save(user=self.request.user)
+        # Set user if authenticated, otherwise it's a guest order (user=None)
+        if self.request.user.is_authenticated:
+            serializer.save(user=self.request.user)
+        else:
+            serializer.save() # user will be None, effectively a guest order
 
 def menu_list(request):
-    from django.shortcuts import render
+    from django.shortcuts import render, get_object_or_404
+    from management.models import Space
+    
     categories = MenuCategory.objects.prefetch_related('items').all()
-    return render(request, 'cafe/menu.html', {'categories': categories})
+    
+    space_context = None
+    space_id = request.GET.get('space')
+    if space_id:
+        try:
+            space = Space.objects.get(id=space_id)
+            space_context = space
+        except (ValueError, Space.DoesNotExist):
+            pass
+            
+    return render(request, 'cafe/menu.html', {'categories': categories, 'space': space_context})
 
 def barista_dashboard(request):
     from django.shortcuts import render, get_object_or_404, redirect
@@ -42,8 +63,13 @@ def barista_dashboard(request):
     
     return render(request, 'cafe/dashboard.html', {'orders': pending_orders})
 
+@login_required
 def update_order_status(request, order_id):
     from django.shortcuts import get_object_or_404, redirect
+    from django.core.exceptions import PermissionDenied
+    
+    if not request.user.is_staff:
+        raise PermissionDenied("Only staff can update order status.")
     
     order = get_object_or_404(CafeOrder, id=order_id)
     

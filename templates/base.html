@@ -6,7 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}فضای کار اشتراکی{% endblock %}</title>
     <!-- Vazirmatn Font for Persian Support -->
-    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css"></noscript>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
@@ -26,16 +28,13 @@
                 <li><a href="#">رزروهای من</a></li>
                 
                 {# Barista Section #}
-                {% if user.is_staff or user.groups.all|dictsort:"name"|first|stringformat:"s" == "Barista" or "Barista" in user.groups.all.values_list|join:"," %}
+                {% if user.is_superuser or "Barista" in user.groups.all.values_list|join:"," %}
                     <li class="nav-divider">کارکنان</li>
                     <li><a href="{% url 'barista_dashboard' %}" class="{% if request.resolver_match.url_name == 'barista_dashboard' %}active{% endif %}">☕ داشبورد باریستا</a></li>
                 {% endif %}
 
                 {# Receptionist Section #}
-                {% if user.is_staff or "Receptionist" in user.groups.all.values_list|join:"," %}
-                    {% if not user.is_staff and "Barista" not in user.groups.all.values_list|join:"," %}
-                        <li class="nav-divider">کارکنان</li>
-                    {% endif %}
+                {% if user.is_superuser or "Receptionist" in user.groups.all.values_list|join:"," %}
                     <li><a href="{% url 'management:checkout_dashboard' %}" class="{% if request.resolver_match.url_name == 'checkout_dashboard' %}active{% endif %}">🧾 صندوق</a></li>
                 {% endif %}
                 

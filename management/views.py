@@ -40,29 +40,54 @@ def floor_plan(request):
 @login_required
 def book_space(request, space_id):
     """Handles the booking process for a specific space."""
-    space = get_object_or_404(Space, id=space_id)
+    from django.db import transaction
+    
+    # We get the object here, but we'll lock it inside the transaction block if POST
+    space_obj = get_object_or_404(Space, id=space_id)
     
     if request.method == 'POST':
         form = BookingForm(request.POST)
         if form.is_valid():
             booking = form.save(commit=False)
             booking.user = request.user
-            booking.space = space
+            booking.space = space_obj
             
-            # Check availability before saving
-            if check_availability(space, booking.start_time, booking.end_time):
-                booking.status = Booking.Status.CONFIRMED # Auto-confirm for now as per plan logic
-                booking.save()
-                messages.success(request, f"رزرو {space.name} با موفقیت انجام شد!")
-                return redirect('management:floor_plan')
-            else:
-                messages.error(request, "این فضا برای زمان انتخاب شده قبلاً رزرو شده است.")
+            try:
+                with transaction.atomic():
+                    # Lock the space row to serialize bookings for this space
+                    # select_for_update() requires a queryset, so we filter by ID
+                    locked_space = Space.objects.select_for_update().get(id=space_id)
+                    
+                    # Check availability (now safe from race conditions for this space)
+                    if check_availability(locked_space, booking.start_time, booking.end_time):
+                        booking.status = Booking.Status.CONFIRMED # Auto-confirm for now as per plan logic
+                        booking.save()
+                        messages.success(request, f"رزرو {locked_space.name} با موفقیت انجام شد!")
+                        return redirect('management:floor_plan')
+                    else:
+                        messages.error(request, "این فضا برای زمان انتخاب شده قبلاً رزرو شده است.")
+            except Exception as e:
+                 messages.error(request, f"خطا در ثبت رزرو: {e}")
+                 
     else:
-        # Pre-fill space if accessed via GET (though usually it's a modal/HTMX)
-        form = BookingForm(initial={'space': space})
+        # Pre-fill space if accessed via GET
+        form = BookingForm(initial={'space': space_obj})
 
-    return render(request, 'management/book_space.html', {'form': form, 'space': space})
+    template_name = 'management/book_space.html'
+    if (request.headers.get('HX-Request') or 
+        request.GET.get('modal') or 
+        request.headers.get('x-requested-with') == 'XMLHttpRequest'):
+        template_name = 'management/book_space_partial.html'
 
+    return render(request, template_name, {'form': form, 'space': space_obj})
+
+from django.contrib.auth.decorators import login_required, user_passes_test
+
+def is_staff_or_receptionist(user):
+    return user.is_staff or user.groups.filter(name='Receptionist').exists()
+
+@login_required
+@user_passes_test(is_staff_or_receptionist)
 def checkout_dashboard(request):
     from django.db.models import Sum
     from django.contrib.auth.models import User
@@ -79,26 +104,21 @@ def checkout_dashboard(request):
         user = User.objects.filter(username__icontains=query).first()
         
         if user:
-            unpaid_bookings = Booking.objects.filter(user=user, is_paid=False, status=Booking.Status.CONFIRMED)
-            unpaid_orders = CafeOrder.objects.filter(user=user, is_paid=False).exclude(status=CafeOrder.Status.CANCELLED)
+            unpaid_bookings = Booking.objects.filter(user=user, is_paid=False, status=Booking.Status.CONFIRMED).select_related('space__pricing_plan')
+            unpaid_orders = CafeOrder.objects.filter(user=user, is_paid=False).exclude(status=CafeOrder.Status.CANCELLED).prefetch_related('items')
             
-            # Calculate totals (naive loop for now, optimize with aggregation later if needed)
-            booking_total = sum(b.space.pricing_plan.daily_rate for b in unpaid_bookings if b.space.pricing_plan) # Simplified logic
-            # Note: Real logic needs to account for duration (hourly/daily)
-            
-            # For this MVP, let's assume Daily Rate for all bookings for simplicity or add a property to Booking model
-            # Let's fix this properly.
-            
-            order_total = sum(o.total_price for o in unpaid_orders)
-            
-            # Re-calculating booking total properly requires a method on Booking.
-            # For now, let's assume we sum up the daily rates. 
+            # Calculate Booking Total properly based on duration
             booking_total = 0
             for b in unpaid_bookings:
-                 # Fallback logic if pricing plan is missing
-                 rate = b.space.pricing_plan.daily_rate if b.space.pricing_plan else 0
-                 booking_total += rate
-
+                if b.space.pricing_plan:
+                    # Calculate duration in days (rounding up)
+                    duration = b.end_time - b.start_time
+                    days = max(1, duration.days + (1 if duration.seconds > 0 else 0))
+                    # For now, using daily rate. Logic can be expanded for hourly.
+                    rate = b.space.pricing_plan.daily_rate
+                    booking_total += rate * days
+            
+            order_total = sum(o.total_price for o in unpaid_orders)
             total_due = booking_total + order_total
 
     return render(request, 'management/checkout.html', {
@@ -109,6 +129,8 @@ def checkout_dashboard(request):
         'query': query
     })
 
+@login_required
+@user_passes_test(is_staff_or_receptionist)
 def process_checkout(request, user_id):
     from django.db import transaction
     from django.contrib.auth.models import User

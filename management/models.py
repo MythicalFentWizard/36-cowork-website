@@ -60,6 +60,14 @@ def validate_iranian_national_code(code):
         if 11 - remainder != last_digit:
             raise ValidationError(_("Invalid National ID checksum."))
 
+import uuid
+import os
+
+def get_id_card_path(instance, filename):
+    ext = filename.split('.')[-1]
+    filename = f"{uuid.uuid4()}.{ext}"
+    return os.path.join('id_cards/', filename)
+
 class UserProfile(models.Model):
     class Gender(models.TextChoices):
         MALE = 'male', _('Male')
@@ -70,7 +78,7 @@ class UserProfile(models.Model):
     phone_number = models.CharField(max_length=15, unique=True, help_text=_("09xxxxxxxxx"))
     national_id = models.CharField(max_length=10, unique=True, validators=[validate_iranian_national_code], null=True, blank=True)
     gender = models.CharField(max_length=10, choices=Gender.choices, default=Gender.MALE)
-    national_id_image = models.ImageField(upload_to='id_cards/', blank=True, null=True)
+    national_id_image = models.ImageField(upload_to=get_id_card_path, blank=True, null=True)
     is_verified = models.BooleanField(default=False)
 
     def __str__(self):
@@ -94,10 +102,20 @@ class Booking(models.Model):
         ordering = ['-start_time']
 
     def clean(self):
+        from django.utils import timezone
+        now = timezone.now()
+        
+        if self.start_time and self.start_time < now:
+             raise ValidationError(_("Booking start time cannot be in the past."))
+
         if self.start_time and self.end_time and self.start_time >= self.end_time:
             raise ValidationError(_("End time must be after start time."))
         
-        # Additional Zone logic will go here (e.g., Long Table = Daily only)
+        # Zone Logic
+        if self.space and self.space.zone == Space.Zone.LONG_TABLE:
+            duration = (self.end_time - self.start_time).total_seconds() / 3600
+            if duration < 8:
+                raise ValidationError(_("Long Table spaces can only be booked for a full day (minimum 8 hours)."))
 
     def __str__(self):
         return f"{self.user.username} - {self.space.name}"

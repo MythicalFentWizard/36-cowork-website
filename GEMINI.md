@@ -72,3 +72,94 @@ This document serves as the primary context for the **Coworking Space & Cafe Man
 ## Usage
 
 When working on this project, reference the **current phase** in the `Comprehensive Project Plan.md` to determine the immediate tasks.
+
+ Design System Rules
+
+  This document outlines the design system integration rules for the 36 Cowork Website project, facilitating the translation of Figma designs into the codebase.
+
+  1. Token Definitions
+
+  Location: static/css/style.css
+  Format: CSS Custom Properties (Variables) defined in :root.
+
+   * Colors: defined as --{role}-{color} (e.g., --accent-blue, --bg-dark).
+   * Typography: Font families defined directly in body. Vazirmatn is the primary font for Persian text, with Inter as fallback.
+   * Transformation: None. Tokens are used directly in CSS.
+
+  Key Pattern:
+
+   1 :root {
+   2     --bg-dark: #f8fafc;
+   3     --sidebar-bg: #ffffff;
+   4     --accent-blue: #0ea5e9;
+   5     --text-primary: #1e293b;
+   6     --primary-color: #a77d54;
+   7 }
+
+  2. Component Library
+
+  Location: templates/ directory.
+  Architecture: Server-Side Rendered (SSR) Django Templates.
+  Pattern:
+   * Base Layout: templates/base.html defines the shell (sidebar, navigation, scripts).
+   * Pages: Extend base.html (e.g., {% extends 'base.html' %}).
+   * Components: Defined largely as HTML structures within page templates with specific CSS classes (e.g., .menu-item-card, .space-unit).
+
+  Example Structure (Card Component):
+
+   1 <article class="menu-item-card">
+   2     <div class="card-image">...</div>
+   3     <div class="card-content">
+   4         <h3 class="item-title">{{ item.name }}</h3>
+   5         <p class="item-desc">{{ item.description }}</p>
+   6     </div>
+   7 </article>
+
+  3. Frameworks & Libraries
+
+   * Core: Django 5.x (Python).
+   * Frontend: Native HTML5, CSS3, Vanilla JavaScript.
+   * Styling: Custom CSS (No frameworks like Bootstrap or Tailwind, though naming conventions mimic Tailwind colors).
+   * Bundler: None. Static files are served directly by Django.
+
+  4. Asset Management
+
+   * Static Files: Stored in static/. Referenced via {% load static %} and {% static 'path' %}.
+   * Media Files: User uploads (e.g., menu items, ID cards) stored in media/ and referenced via model fields ({{ item.image.url }}).
+   * Optimization: Native loading="lazy" attribute on <img> tags.
+   * CDN:
+       * Fonts: Vazirmatn (via jsDelivr).
+       * Icons: FontAwesome (via cdnjs).
+
+  5. Icon System
+
+   * Source: FontAwesome 6.4.0 (Free).
+   * Usage: <i> tags with fa- classes.
+   * Naming: Kebab-case matches FontAwesome standard (e.g., fa-mug-hot, fa-user).
+
+  Example:
+   1 <i class="fa-solid fa-mug-hot"></i>
+
+  6. Styling Approach
+
+   * Methodology: Global CSS with component-scoped classes. Naming often follows a loose BEM or functional pattern (e.g., .pos-item-card, .dashboard-header).
+   * Global Styles: Single source of truth in static/css/style.css.
+   * Responsiveness: Mobile-first approaches are not strictly enforced, but media queries (@media (max-width: 768px)) are used for adaptation.
+   * Direction: Global Right-to-Left (RTL) support enabled via body { direction: rtl; }.
+
+  7. Project Structure
+
+  Organization: Django "App" based structure.
+
+   * core/: Project configuration (settings.py, urls.py).
+   * cafe/: Cafe-related logic (Menu, Orders, POS).
+       * templates/cafe/: menu.html, pos.html, dashboard.html.
+   * management/: Coworking space logic (Booking, Spaces, Users).
+       * templates/management/: floor_plan (in home.html), book_space.html.
+   * static/css/: Global stylesheets.
+
+  Feature Pattern:
+   1. Define Model (models.py).
+   2. Define View (views.py).
+   3. Define URL (urls.py).
+   4. Create Template (templates/<app_name>/<feature>.html).
