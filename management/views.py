@@ -40,10 +40,10 @@ def book_space(request, space_id):
             if check_availability(space, booking.start_time, booking.end_time):
                 booking.status = Booking.Status.CONFIRMED # Auto-confirm for now as per plan logic
                 booking.save()
-                messages.success(request, f"Successfully booked {space.name}!")
+                messages.success(request, f"رزرو {space.name} با موفقیت انجام شد!")
                 return redirect('management:floor_plan')
             else:
-                messages.error(request, "This space is already booked for the selected time.")
+                messages.error(request, "این فضا برای زمان انتخاب شده قبلاً رزرو شده است.")
     else:
         # Pre-fill space if accessed via GET (though usually it's a modal/HTMX)
         form = BookingForm(initial={'space': space})
@@ -111,7 +111,7 @@ def process_checkout(request, user_id):
             # Mark cafe orders as paid
             CafeOrder.objects.filter(user=user, is_paid=False).exclude(status=CafeOrder.Status.CANCELLED).update(is_paid=True)
             
-            messages.success(request, f"Successfully processed payment for {user.username}!")
+            messages.success(request, f"پرداخت با موفقیت برای {user.username} انجام شد!")
             
     return redirect('management:checkout_dashboard')
 

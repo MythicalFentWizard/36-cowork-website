@@ -1,29 +1,29 @@
 {% extends 'base.html' %}
 
-{% block title %}Reception Checkout | Coworking Space{% endblock %}
+{% block title %}صندوق پذیرش | فضای کار اشتراکی{% endblock %}
 
 {% block content %}
 <div class="dashboard-header">
-    <h1>Reception Checkout</h1>
+    <h1>صندوق پذیرش</h1>
 </div>
 
 <div class="checkout-container">
     <!-- Search Section -->
     <div class="search-section">
         <form method="get" class="search-form">
-            <input type="text" name="q" placeholder="Search by Username..." value="{{ query|default:'' }}" class="search-input">
-            <button type="submit" class="search-btn">Search</button>
+            <input type="text" name="q" placeholder="جستجو بر اساس نام کاربری..." value="{{ query|default:'' }}" class="search-input">
+            <button type="submit" class="search-btn">جستجو</button>
         </form>
     </div>
 
     {% if search_user %}
         <div class="bill-summary">
-            <h2 class="user-title">Bill for: <span style="color: var(--accent-blue);">{{ search_user.username }}</span></h2>
+            <h2 class="user-title">صورت‌حساب: <span style="color: var(--accent-blue);">{{ search_user.username }}</span></h2>
             
             <div class="bill-columns">
                 <!-- Bookings Column -->
                 <div class="bill-col">
-                    <h3>Unpaid Bookings</h3>
+                    <h3>رزروهای پرداخت نشده</h3>
                     <ul class="bill-list">
                         {% for booking in unpaid_bookings %}
                         <li>
@@ -31,48 +31,48 @@
                                 <span class="item-name">{{ booking.space.name }} ({{ booking.space.get_zone_display }})</span>
                                 <span class="item-date">{{ booking.start_time|date:"M d" }}</span>
                             </div>
-                            <span class="item-price">{{ booking.space.pricing_plan.daily_rate }} T</span>
+                            <span class="item-price">{{ booking.space.pricing_plan.daily_rate }} تومان</span>
                         </li>
                         {% empty %}
-                        <li class="empty-msg">No unpaid bookings</li>
+                        <li class="empty-msg">بدون رزرو پرداخت نشده</li>
                         {% endfor %}
                     </ul>
                 </div>
 
                 <!-- Cafe Orders Column -->
                 <div class="bill-col">
-                    <h3>Unpaid Cafe Orders</h3>
+                    <h3>سفارش‌های کافه (پرداخت نشده)</h3>
                     <ul class="bill-list">
                         {% for order in unpaid_orders %}
                         <li>
                             <div class="item-info">
-                                <span class="item-name">Order #{{ order.id }}</span>
+                                <span class="item-name">سفارش #{{ order.id }}</span>
                                 <span class="item-date">{{ order.created_at|date:"M d, H:i" }}</span>
                             </div>
-                            <span class="item-price">{{ order.total_price }} T</span>
+                            <span class="item-price">{{ order.total_price }} تومان</span>
                         </li>
                         {% empty %}
-                        <li class="empty-msg">No unpaid orders</li>
+                        <li class="empty-msg">بدون سفارش پرداخت نشده</li>
                         {% endfor %}
                     </ul>
                 </div>
             </div>
 
             <div class="bill-total">
-                <span>Total Due:</span>
-                <span class="total-amount">{{ total_due }} T</span>
+                <span>مبلغ قابل پرداخت:</span>
+                <span class="total-amount">{{ total_due }} تومان</span>
             </div>
 
             {% if total_due > 0 %}
             <form method="post" action="{% url 'management:process_checkout' search_user.id %}">
                 {% csrf_token %}
-                <button type="submit" class="pay-btn">Mark as Paid (Complete Checkout)</button>
+                <button type="submit" class="pay-btn">علامت به عنوان پرداخت شده (تکمیل خرید)</button>
             </form>
             {% endif %}
         </div>
     {% elif query %}
         <div class="no-user">
-            <p>User not found.</p>
+            <p>کاربر یافت نشد.</p>
         </div>
     {% endif %}
 </div>
@@ -97,7 +97,7 @@
         padding: 15px;
         background: var(--card-glass);
         border: 1px solid var(--border-glass);
-        color: white;
+        color: var(--text-primary);
         border-radius: 8px;
         font-size: 1.1rem;
     }
@@ -153,7 +153,7 @@
         align-items: center;
         margin-bottom: 15px;
         padding-bottom: 15px;
-        border-bottom: 1px solid rgba(255,255,255,0.05);
+        border-bottom: 1px solid rgba(0,0,0,0.05);
     }
 
     .item-info {

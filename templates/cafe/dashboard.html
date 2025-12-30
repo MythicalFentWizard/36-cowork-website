@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
 
-{% block title %}Barista Dashboard | Coworking Space{% endblock %}
+{% block title %}داشبورد باریستا | فضای کار اشتراکی{% endblock %}
 
 {% block content %}
 <div class="dashboard-header">
-    <h1>Barista Dashboard</h1>
+    <h1>داشبورد باریستا</h1>
     <div class="legend">
-        <span style="color: var(--accent-blue);">Active Orders</span>
+        <span style="color: var(--accent-blue);">سفارش‌های فعال</span>
     </div>
 </div>
 
@@ -22,9 +22,9 @@
             {% if order.booking %}
                 <span class="location">📍 {{ order.booking.space.name }} ({{ order.booking.user.username }})</span>
             {% elif order.table_number %}
-                <span class="location">🍽 Table {{ order.table_number }}</span>
+                <span class="location">🍽 میز {{ order.table_number }}</span>
             {% else %}
-                <span class="location">🏃 Pickup - {{ order.user.username|default:"Guest" }}</span>
+                <span class="location">🏃 تحویل حضوری - {{ order.user.username|default:"مهمان" }}</span>
             {% endif %}
         </div>
 
@@ -41,16 +41,16 @@
             <form method="post" action="{% url 'update_order_status' order.id %}">
                 {% csrf_token %}
                 {% if order.status == 'pending' %}
-                    <button type="submit" name="status" value="preparing" class="action-btn btn-start">Start Preparing</button>
+                    <button type="submit" name="status" value="preparing" class="action-btn btn-start">شروع آماده‌سازی</button>
                 {% elif order.status == 'preparing' %}
-                    <button type="submit" name="status" value="delivered" class="action-btn btn-done">Mark Delivered</button>
+                    <button type="submit" name="status" value="delivered" class="action-btn btn-done">علامت به عنوان تحویل شده</button>
                 {% endif %}
             </form>
         </div>
     </div>
     {% empty %}
     <div class="no-orders">
-        <p>No active orders. Time to clean the espresso machine! ☕</p>
+        <p>هیچ سفارش فعالی وجود ندارد. وقت تمیز کردن دستگاه اسپرسو! ☕</p>
     </div>
     {% endfor %}
 </div>
@@ -69,11 +69,12 @@
         padding: 20px;
         display: flex;
         flex-direction: column;
-        border-left: 4px solid transparent;
+        border-right: 4px solid transparent; /* RTL Border */
+        border-left: none;
     }
 
-    .status-pending { border-left-color: var(--accent-red); }
-    .status-preparing { border-left-color: var(--accent-blue); }
+    .status-pending { border-right-color: var(--accent-red); }
+    .status-preparing { border-right-color: var(--accent-blue); }
 
     .order-header {
         display: flex;
@@ -89,7 +90,7 @@
         margin-bottom: 15px;
         font-size: 0.9rem;
         color: var(--text-secondary);
-        background: rgba(255,255,255,0.05);
+        background: rgba(0,0,0,0.03);
         padding: 8px;
         border-radius: 4px;
     }

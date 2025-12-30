@@ -1,14 +1,14 @@
 {% extends 'base.html' %}
 
-{% block title %}Office Floor Plan | Coworking Space{% endblock %}
+{% block title %}نقشه فضا | فضای کار اشتراکی{% endblock %}
 
 {% block content %}
 <div class="dashboard-header">
-    <h1>Office Floor Plan</h1>
+    <h1>نقشه فضا</h1>
     <div class="legend">
-        <div class="legend-item"><span class="dot available"></span> Available</div>
-        <div class="legend-item"><span class="dot reserved"></span> Reserved</div>
-        <div class="legend-item"><span class="dot maintenance"></span> Zone B (Daily Only)</div>
+        <div class="legend-item"><span class="dot available"></span> آزاد</div>
+        <div class="legend-item"><span class="dot reserved"></span> رزرو شده</div>
+        <div class="legend-item"><span class="dot maintenance"></span> ناحیه B (فقط روزانه)</div>
     </div>
 </div>
 
@@ -39,23 +39,22 @@
                 <small>{{ space.get_zone_display }}</small>
                 <div class="price-tag">
                     {% if space.pricing_plan %}
-                        {{ space.pricing_plan.daily_rate }} T / Day
+                        {{ space.pricing_plan.daily_rate }} تومان / روز
                     {% else %}
                         -
                     {% endif %}
                 </div>
                 {% if space.current_status == 'available' %}
-                    <div class="action-hint" style="font-size: 0.7rem; margin-top: 5px; color: #10b981;">Click to Book</div>
+                    <div class="action-hint" style="font-size: 0.7rem; margin-top: 5px; color: #10b981;">برای رزرو کلیک کنید</div>
                 {% else %}
-                    <div class="action-hint locked" style="font-size: 0.7rem; margin-top: 5px; color: #ef4444;">Reserved</div>
+                    <div class="action-hint locked" style="font-size: 0.7rem; margin-top: 5px; color: #ef4444;">رزرو شده</div>
                 {% endif %}
             </div>
         </div>
         {% endfor %}
         
         <!-- Decoration: The Walls/Entrance (Static Elements) -->
-        <!-- Right Entrance/Stairs Area -->
-        <div class="wall-decoration" style="grid-row: 2 / span 4; grid-column: 13; background: #333; width: 20px;"></div>
+        <div class="wall-decoration" style="grid-row: 2 / span 4; grid-column: 13; background: #94a3b8; width: 20px;"></div>
     </div>
 </div>
 {% endblock %}

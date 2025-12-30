@@ -1,20 +1,20 @@
 {% extends 'base.html' %}
 
-{% block title %}Book {{ space.name }} | Coworking Space{% endblock %}
+{% block title %}رزرو {{ space.name }} | فضای کار اشتراکی{% endblock %}
 
 {% block content %}
 <div class="booking-wrapper">
     <div class="booking-card">
-        <h2 class="form-title">Book Space: <span style="color: var(--accent-blue);">{{ space.name }}</span></h2>
+        <h2 class="form-title">رزرو فضا: <span style="color: var(--accent-blue);">{{ space.name }}</span></h2>
         
         <div class="space-info">
             <div class="info-row">
-                <span class="label">Zone:</span>
+                <span class="label">ناحیه:</span>
                 <span class="value">{{ space.get_zone_display }}</span>
             </div>
             <div class="info-row">
-                <span class="label">Rate:</span>
-                <span class="value">{{ space.pricing_plan.daily_rate }} T / day</span>
+                <span class="label">نرخ:</span>
+                <span class="value">{{ space.pricing_plan.daily_rate }} تومان / روز</span>
             </div>
         </div>
 
@@ -24,7 +24,11 @@
             {% for field in form %}
                 {% if field.name != 'space' %}
                 <div class="form-group">
-                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    <label for="{{ field.id_for_label }}">
+                        {% if field.name == 'start_time' %}زمان شروع
+                        {% elif field.name == 'end_time' %}زمان پایان
+                        {% else %}{{ field.label }}{% endif %}
+                    </label>
                     {{ field }}
                     {% if field.errors %}
                         <div class="error-msg">{{ field.errors }}</div>
@@ -36,8 +40,8 @@
             {% endfor %}
 
             <div class="form-actions">
-                <button type="submit" class="confirm-btn">Confirm Booking</button>
-                <a href="{% url 'management:floor_plan' %}" class="cancel-link">Cancel</a>
+                <button type="submit" class="confirm-btn">تایید رزرو</button>
+                <a href="{% url 'management:floor_plan' %}" class="cancel-link">انصراف</a>
             </div>
         </form>
     </div>
@@ -58,7 +62,7 @@
         border-radius: 16px;
         width: 100%;
         max-width: 450px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
         backdrop-filter: blur(10px);
     }
 
@@ -69,7 +73,7 @@
     }
 
     .space-info {
-        background: rgba(0,0,0,0.2);
+        background: rgba(0,0,0,0.03);
         padding: 15px;
         border-radius: 8px;
         margin-bottom: 25px;
@@ -107,14 +111,14 @@
 
     .form-control {
         width: 100%;
-        background: var(--sidebar-bg);
-        border: 1px solid var(--border-glass);
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
         color: var(--text-primary);
         padding: 12px;
         border-radius: 8px;
         font-family: inherit;
         font-size: 1rem;
-        box-sizing: border-box; /* Fix padding issue */
+        box-sizing: border-box;
     }
 
     .form-control:focus {

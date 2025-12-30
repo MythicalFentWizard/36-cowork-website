@@ -1,166 +1,403 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Cafe Menu | Coworking Space{% endblock %}
+{% block title %}منوی کافه | فضای کار اشتراکی{% endblock %}
 
 {% block content %}
-    <div class="dashboard-header">
-        <h1>Cafe Menu</h1>
-        <div class="legend">
-            <span>Freshly Brewed & Prepared</span>
-        </div>
-    </div>
+<!-- Font Awesome & Custom Fonts -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <div class="menu-container">
+<div class="cafe-menu-wrapper" dir="rtl">
+    
+    <!-- Hero Section -->
+    <header class="menu-hero">
+        <div class="hero-content">
+            <h1>منوی کافه</h1>
+            <p>تازگی و کیفیت در هر سفارش</p>
+        </div>
+        <div class="hero-overlay"></div>
+    </header>
+
+    <!-- Sticky Category Navigation -->
+    <nav class="category-nav" id="categoryNav">
+        <div class="nav-container">
+            <ul class="nav-list" role="tablist">
+                {% for category in categories %}
+                <li class="nav-item">
+                    <a href="#category-{{ category.id }}" class="nav-link" aria-label="رفتن به دسته {{ category.name }}">
+                        <i class="fa-solid 
+                            {% if 'اسپرسو' in category.name %}fa-mug-hot
+                            {% elif 'نوشیدنی گرم' in category.name %}fa-coffee
+                            {% elif 'سرد' in category.name %}fa-glass-water
+                            {% elif 'شیک' in category.name %}fa-blender
+                            {% elif 'کیک' in category.name %}fa-cake-candles
+                            {% elif 'صبحانه' in category.name %}fa-egg
+                            {% elif 'ساندویچ' in category.name %}fa-burger
+                            {% elif 'پاستا' in category.name %}fa-bowl-food
+                            {% else %}fa-utensils{% endif %}">
+                        </i>
+                        <span>{{ category.name }}</span>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Menu Content -->
+    <main class="menu-sections">
         {% for category in categories %}
-            <div class="menu-category">
-                <h2 class="category-title">{{ category.name }}</h2>
-                <div class="menu-grid">
-                    {% for item in category.items.all %}
-                        {% if item.is_available %}
-                        <div class="menu-card">
-                            <div class="card-image-placeholder">
-                                {% if item.image %}
-                                    <img src="{{ item.image.url }}" alt="{{ item.name }}">
-                                {% else %}
-                                    <!-- Simple geometric placeholder -->
-                                    <div class="placeholder-icon">
-                                        {% cycle '☕' '🥐' '🥪' '🥤' '🍰' %}
-                                    </div>
-                                {% endif %}
-                            </div>
-                            <div class="card-details">
-                                <h3 class="item-name">{{ item.name }}</h3>
-                                {% if item.description %}
-                                    <p class="item-desc">{{ item.description|truncatechars:60 }}</p>
-                                {% endif %}
-                                <div class="item-footer">
-                                    <span class="item-price">{{ item.price }} T</span>
-                                    <button class="add-btn" aria-label="Add to order">+</button>
-                                </div>
-                            </div>
-                        </div>
-                        {% endif %}
-                    {% endfor %}
-                </div>
+        <section id="category-{{ category.id }}" class="menu-section" aria-labelledby="cat-title-{{ category.id }}">
+            <div class="section-header">
+                <h2 id="cat-title-{{ category.id }}">{{ category.name }}</h2>
+                <div class="header-line"></div>
             </div>
+
+            <div class="items-grid">
+                {% for item in category.items.all %}
+                {% if item.is_available %}
+                <article class="menu-item-card fade-in-on-scroll">
+                    <!-- Icon Placeholder instead of Image -->
+                    <div class="card-icon-placeholder">
+                         <i class="fa-solid 
+                            {% if 'اسپرسو' in category.name %}fa-mug-hot
+                            {% elif 'نوشیدنی گرم' in category.name %}fa-coffee
+                            {% elif 'سرد' in category.name %}fa-glass-water
+                            {% elif 'شیک' in category.name %}fa-blender
+                            {% elif 'کیک' in category.name %}fa-cake-candles
+                            {% elif 'صبحانه' in category.name %}fa-egg
+                            {% elif 'ساندویچ' in category.name %}fa-burger
+                            {% elif 'پاستا' in category.name %}fa-bowl-food
+                            {% else %}fa-utensils{% endif %}">
+                        </i>
+                        <div class="price-badge">
+                            {{ item.price }} <small>تومان</small>
+                        </div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <div class="item-header">
+                            <h3 class="item-title">{{ item.name }}</h3>
+                        </div>
+                        
+                        {% if item.description %}
+                        <p class="item-desc">{{ item.description }}</p>
+                        {% endif %}
+
+                        <div class="card-actions">
+                            <!-- In-person only, so no add to cart needed strictly, but maybe 'Order' -> 'Tell Staff' interaction? 
+                                 The prompt said "remove cart since all order are in person". 
+                                 So I will remove the 'Add' button entirely or change it to just a visual indicator. 
+                                 Let's keep it simple and just show details. -->
+                        </div>
+                    </div>
+                </article>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </section>
         {% endfor %}
-    </div>
+    </main>
+</div>
 
 <style>
-    /* Menu Specific Styles to match the Black & White / Dark Theme */
-    .menu-container {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding-bottom: 50px;
+    /* --- Variables & Reset --- */
+    :root {
+        --primary-color: #a77d54; /* Latte Color */
+        --secondary-color: #faedcd; /* Cream */
+        --dark-bg: #f8fafc; /* Light Theme Background */
+        --card-bg: #ffffff;
+        --text-main: #1e293b;
+        --text-muted: #64748b;
+        --accent: #e9edc9;
+        
+        --nav-height: 70px;
     }
 
-    .menu-category {
-        margin-bottom: 40px;
+    .cafe-menu-wrapper {
+        font-family: 'Vazirmatn', sans-serif;
+        background-color: var(--dark-bg);
+        color: var(--text-main);
+        min-height: 100vh;
+        padding-bottom: 80px;
     }
 
-    .category-title {
-        font-size: 1.5rem;
-        margin-bottom: 20px;
-        border-bottom: 1px solid var(--border-glass);
-        padding-bottom: 10px;
-        color: var(--text-primary);
-        text-transform: uppercase;
-        letter-spacing: 1px;
-    }
-
-    .menu-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-        gap: 20px;
-    }
-
-    .menu-card {
-        background: #000; /* Pure black for cards in B&W theme */
-        border: 1px solid #333;
-        border-radius: 8px;
-        overflow: hidden;
-        transition: all 0.2s ease;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .menu-card:hover {
-        border-color: #fff; /* White border on hover */
-        transform: translateY(-4px);
-    }
-
-    .card-image-placeholder {
-        height: 140px;
-        background: #111;
+    /* --- Hero Section --- */
+    .menu-hero {
+        position: relative;
+        height: 200px;
+        background: var(--primary-color); /* Fallback color */
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 3rem;
-        border-bottom: 1px solid #222;
-        filter: grayscale(100%); /* Ensure images are B&W too if added */
-    }
-    
-    .card-image-placeholder img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
+        text-align: center;
+        overflow: hidden;
     }
 
-    .card-details {
+    .menu-hero::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: linear-gradient(45deg, #a77d54, #d4a373);
+        opacity: 0.8;
+    }
+
+    .hero-overlay {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.2);
+        z-index: 1;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-content h1 {
+        font-size: 2.5rem;
+        margin: 0;
+        color: #fff;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .hero-content p {
+        font-size: 1.1rem;
+        margin-top: 10px;
+        color: #f1f5f9;
+    }
+
+    /* --- Sticky Nav --- */
+    .category-nav {
+        position: sticky;
+        top: 0;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        z-index: 100;
+        border-bottom: 1px solid #e2e8f0;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .nav-container {
+        overflow-x: auto;
+        white-space: nowrap;
+        padding: 10px 0;
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+    .nav-container::-webkit-scrollbar { display: none; }
+
+    .nav-list {
+        display: inline-flex;
+        padding: 0 20px;
+        margin: 0;
+        list-style: none;
+        gap: 15px;
+    }
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        background: #f1f5f9;
+        color: var(--text-muted);
+        border-radius: 20px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: 1px solid transparent;
+        font-size: 0.9rem;
+    }
+
+    .nav-link i { font-size: 1.1em; }
+
+    .nav-link:hover, .nav-link.active {
+        background: var(--primary-color);
+        color: #fff;
+        font-weight: bold;
+        transform: scale(1.05);
+    }
+    
+    .nav-link.active i { color: #fff; }
+
+    /* --- Menu Sections --- */
+    .menu-sections {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .menu-section {
+        margin-bottom: 50px;
+        scroll-margin-top: calc(var(--nav-height) + 20px);
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .section-header h2 {
+        margin: 0;
+        font-size: 1.8rem;
+        color: var(--primary-color);
+        white-space: nowrap;
+    }
+
+    .header-line {
+        flex: 1;
+        height: 2px;
+        background: linear-gradient(to left, #e2e8f0, transparent);
+    }
+
+    /* --- Grid & Cards --- */
+    .items-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 25px;
+    }
+
+    .menu-item-card {
+        background: var(--card-bg);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid #e2e8f0;
+    }
+
+    .menu-item-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        border-color: var(--primary-color);
+    }
+
+    .card-icon-placeholder {
+        position: relative;
+        height: 150px;
+        background: #f8fafc;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #cbd5e1;
+        font-size: 4rem;
+    }
+
+    .price-badge {
+        position: absolute;
+        bottom: 10px;
+        left: 10px; /* RTL switch */
+        background: rgba(255,255,255,0.9);
+        color: var(--primary-color);
+        padding: 5px 12px;
+        border-radius: 8px;
+        font-weight: bold;
+        font-size: 1.1rem;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .card-content {
         padding: 15px;
         flex: 1;
         display: flex;
         flex-direction: column;
     }
 
-    .item-name {
-        margin: 0 0 8px 0;
-        font-size: 1rem;
-        font-weight: 600;
-        color: #fff;
+    .item-title {
+        margin: 0 0 10px 0;
+        font-size: 1.1rem;
+        color: var(--text-main);
     }
 
     .item-desc {
-        font-size: 0.8rem;
-        color: #888;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        line-height: 1.6;
         margin-bottom: 15px;
         flex: 1;
-        line-height: 1.4;
     }
 
-    .item-footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: auto;
+    /* --- Animations --- */
+    .fade-in-on-scroll {
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.6s ease-out, transform 0.6s ease-out;
     }
 
-    .item-price {
-        font-weight: 700;
-        font-size: 1rem;
-        color: #fff;
+    .fade-in-on-scroll.visible {
+        opacity: 1;
+        transform: translateY(0);
     }
 
-    .add-btn {
-        background: #fff;
-        color: #000;
-        border: none;
-        width: 28px;
-        height: 28px;
-        border-radius: 4px;
-        font-weight: bold;
-        font-size: 1.2rem;
-        line-height: 1;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: background 0.2s;
-    }
-
-    .add-btn:hover {
-        background: #ccc;
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+        .menu-hero { height: 160px; }
+        .hero-content h1 { font-size: 2rem; }
+        .items-grid { grid-template-columns: 1fr; }
     }
 </style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // 1. Intersection Observer for Fade-in Animations
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.fade-in-on-scroll').forEach(el => observer.observe(el));
+
+    // 2. Active Link Spy (Update sticky nav as you scroll)
+    const sections = document.querySelectorAll('.menu-section');
+    const navLinks = document.querySelectorAll('.nav-link');
+    
+    // Helper to remove active class
+    const removeActive = () => navLinks.forEach(l => l.classList.remove('active'));
+
+    const spyObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const id = entry.target.getAttribute('id');
+                removeActive();
+                const activeLink = document.querySelector(`.nav-link[href="#${id}"]`);
+                if (activeLink) {
+                    activeLink.classList.add('active');
+                    // Scroll nav into view (for mobile)
+                    activeLink.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                }
+            }
+        });
+    }, { rootMargin: '-30% 0px -60% 0px' }); 
+
+    sections.forEach(sec => spyObserver.observe(sec));
+
+    // 3. Smooth Scroll for Category Links
+    document.querySelectorAll('.nav-link').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href').substring(1);
+            const targetSec = document.getElementById(targetId);
+            
+            if (targetSec) {
+                // Calculate offset considering sticky nav height
+                const navHeight = 70;
+                const elementPosition = targetSec.getBoundingClientRect().top;
+                const offsetPosition = elementPosition + window.pageYOffset - navHeight - 10;
+
+                window.scrollTo({
+                    top: offsetPosition,
+                    behavior: "smooth"
+                });
+            }
+        });
+    });
+});
+</script>
 {% endblock %}

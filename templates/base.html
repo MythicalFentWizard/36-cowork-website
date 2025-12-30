@@ -1,10 +1,10 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Coworking Space{% endblock %}</title>
+    <title>{% block title %}فضای کار اشتراکی{% endblock %}</title>
     <!-- Vazirmatn Font for Persian Support -->
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
@@ -15,14 +15,32 @@
     <nav class="sidebar">
         <div class="brand">
             <div class="logo-icon">🏢</div>
-            <span>WORKSPACE</span>
+            <span>فضای کار</span>
         </div>
         
         <ul class="nav-links">
-            <li><a href="{% url 'management:floor_plan' %}" class="{% if request.resolver_match.url_name == 'floor_plan' %}active{% endif %}">Map View</a></li>
-            <li><a href="#">My Bookings</a></li>
-            <li><a href="{% url 'menu_list' %}" class="{% if request.resolver_match.url_name == 'menu_list' %}active{% endif %}">Cafe Menu</a></li>
-            <li><a href="#">Profile</a></li>
+            <li><a href="{% url 'management:floor_plan' %}" class="{% if request.resolver_match.url_name == 'floor_plan' %}active{% endif %}">نقشه فضا</a></li>
+            <li><a href="{% url 'menu_list' %}" class="{% if request.resolver_match.url_name == 'menu_list' %}active{% endif %}">منوی کافه</a></li>
+            
+            {% if user.is_authenticated %}
+                <li><a href="#">رزروهای من</a></li>
+                
+                {# Barista Section #}
+                {% if user.is_staff or user.groups.all|dictsort:"name"|first|stringformat:"s" == "Barista" or "Barista" in user.groups.all.values_list|join:"," %}
+                    <li class="nav-divider">کارکنان</li>
+                    <li><a href="{% url 'barista_dashboard' %}" class="{% if request.resolver_match.url_name == 'barista_dashboard' %}active{% endif %}">☕ داشبورد باریستا</a></li>
+                {% endif %}
+
+                {# Receptionist Section #}
+                {% if user.is_staff or "Receptionist" in user.groups.all.values_list|join:"," %}
+                    {% if not user.is_staff and "Barista" not in user.groups.all.values_list|join:"," %}
+                        <li class="nav-divider">کارکنان</li>
+                    {% endif %}
+                    <li><a href="{% url 'management:checkout_dashboard' %}" class="{% if request.resolver_match.url_name == 'checkout_dashboard' %}active{% endif %}">🧾 صندوق</a></li>
+                {% endif %}
+                
+                <li><a href="#">پروفایل</a></li>
+            {% endif %}
         </ul>
 
         <div class="user-profile">
@@ -30,10 +48,20 @@
                 <div class="user-avatar">{{ user.username|make_list|first|upper }}</div>
                 <div class="user-info">
                     <span class="name">{{ user.username }}</span>
-                    <span class="status">Member</span>
+                    <span class="status">
+                        {% if user.is_superuser %}مدیر
+                        {% elif user.is_staff %}کارمند
+                        {% elif "Barista" in user.groups.all.values_list|join:"," %}باریستا
+                        {% elif "Receptionist" in user.groups.all.values_list|join:"," %}پذیرش
+                        {% else %}عضو{% endif %}
+                    </span>
                 </div>
+                <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-link" style="background:none; border:none; color:var(--accent-red); cursor:pointer; font-size:0.8rem; padding:0; margin-right:10px;">خروج</button>
+                </form>
             {% else %}
-                <a href="{% url 'login' %}" class="login-btn">Log In</a>
+                <a href="{% url 'login' %}" class="login-btn">ورود</a>
             {% endif %}
         </div>
     </nav>
