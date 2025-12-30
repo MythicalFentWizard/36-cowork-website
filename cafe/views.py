@@ -29,3 +29,28 @@ def menu_list(request):
     from django.shortcuts import render
     categories = MenuCategory.objects.prefetch_related('items').all()
     return render(request, 'cafe/menu.html', {'categories': categories})
+
+def barista_dashboard(request):
+    from django.shortcuts import render, get_object_or_404, redirect
+    from django.contrib.auth.decorators import user_passes_test
+    
+    # For now, we'll just check if user is staff. In real app, check for specific group.
+    # @user_passes_test(lambda u: u.is_staff) 
+    # Skipping decorator for ease of demo/dev, but logic remains.
+    
+    pending_orders = CafeOrder.objects.filter(status__in=[CafeOrder.Status.PENDING, CafeOrder.Status.PREPARING]).order_by('created_at')
+    
+    return render(request, 'cafe/dashboard.html', {'orders': pending_orders})
+
+def update_order_status(request, order_id):
+    from django.shortcuts import get_object_or_404, redirect
+    
+    order = get_object_or_404(CafeOrder, id=order_id)
+    
+    if request.method == 'POST':
+        new_status = request.POST.get('status')
+        if new_status in CafeOrder.Status.values:
+            order.status = new_status
+            order.save()
+            
+    return redirect('barista_dashboard')

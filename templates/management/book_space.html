@@ -3,20 +3,160 @@
 {% block title %}Book {{ space.name }} | Coworking Space{% endblock %}
 
 {% block content %}
-<div class="booking-container" style="max-width: 500px; margin: 50px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-    <h2>Book Space: {{ space.name }}</h2>
-    <p>Zone: {{ space.get_zone_display }}</p>
-    <p>Price: {{ space.pricing_plan.daily_rate }} T / day</p>
-
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <div style="margin-top: 20px;">
-            <button type="submit" style="background: #00796b; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; width: 100%;">
-                Confirm Booking
-            </button>
-            <a href="{% url 'management:floor_plan' %}" style="display: block; text-align: center; margin-top: 10px; color: #666; text-decoration: none;">Cancel</a>
+<div class="booking-wrapper">
+    <div class="booking-card">
+        <h2 class="form-title">Book Space: <span style="color: var(--accent-blue);">{{ space.name }}</span></h2>
+        
+        <div class="space-info">
+            <div class="info-row">
+                <span class="label">Zone:</span>
+                <span class="value">{{ space.get_zone_display }}</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Rate:</span>
+                <span class="value">{{ space.pricing_plan.daily_rate }} T / day</span>
+            </div>
         </div>
-    </form>
+
+        <form method="post" class="booking-form">
+            {% csrf_token %}
+            
+            {% for field in form %}
+                {% if field.name != 'space' %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="error-msg">{{ field.errors }}</div>
+                    {% endif %}
+                </div>
+                {% else %}
+                    {{ field }}
+                {% endif %}
+            {% endfor %}
+
+            <div class="form-actions">
+                <button type="submit" class="confirm-btn">Confirm Booking</button>
+                <a href="{% url 'management:floor_plan' %}" class="cancel-link">Cancel</a>
+            </div>
+        </form>
+    </div>
 </div>
+
+<style>
+    .booking-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 80vh;
+    }
+
+    .booking-card {
+        background: var(--card-glass);
+        border: 1px solid var(--border-glass);
+        padding: 40px;
+        border-radius: 16px;
+        width: 100%;
+        max-width: 450px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        backdrop-filter: blur(10px);
+    }
+
+    .form-title {
+        text-align: center;
+        margin-bottom: 30px;
+        font-size: 1.5rem;
+    }
+
+    .space-info {
+        background: rgba(0,0,0,0.2);
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+
+    .info-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .label {
+        color: var(--text-secondary);
+    }
+
+    .value {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    .form-control {
+        width: 100%;
+        background: var(--sidebar-bg);
+        border: 1px solid var(--border-glass);
+        color: var(--text-primary);
+        padding: 12px;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 1rem;
+        box-sizing: border-box; /* Fix padding issue */
+    }
+
+    .form-control:focus {
+        border-color: var(--accent-blue);
+        outline: none;
+    }
+
+    .confirm-btn {
+        width: 100%;
+        padding: 14px;
+        background: var(--accent-green);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: filter 0.2s;
+        margin-bottom: 15px;
+    }
+
+    .confirm-btn:hover {
+        filter: brightness(1.1);
+    }
+
+    .cancel-link {
+        display: block;
+        text-align: center;
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: color 0.2s;
+    }
+
+    .cancel-link:hover {
+        color: var(--text-primary);
+    }
+    
+    .error-msg {
+        color: var(--accent-red);
+        font-size: 0.8rem;
+        margin-top: 5px;
+    }
+</style>
 {% endblock %}

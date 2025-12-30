@@ -10,4 +10,6 @@ router.register(r'orders', views.CafeOrderViewSet, basename='cafeorder')
 urlpatterns = [
     path('api/', include(router.urls)),
     path('menu/', views.menu_list, name='menu_list'),
+    path('dashboard/', views.barista_dashboard, name='barista_dashboard'),
+    path('order/<int:order_id>/update/', views.update_order_status, name='update_order_status'),
 ]

@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Barista Dashboard | Coworking Space{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Barista Dashboard</h1>
+    <div class="legend">
+        <span style="color: var(--accent-blue);">Active Orders</span>
+    </div>
+</div>
+
+<div class="orders-grid">
+    {% for order in orders %}
+    <div class="order-card {% if order.status == 'pending' %}status-pending{% else %}status-preparing{% endif %}">
+        <div class="order-header">
+            <span class="order-id">#{{ order.id }}</span>
+            <span class="order-time">{{ order.created_at|date:"H:i" }}</span>
+        </div>
+        
+        <div class="order-meta">
+            {% if order.booking %}
+                <span class="location">📍 {{ order.booking.space.name }} ({{ order.booking.user.username }})</span>
+            {% elif order.table_number %}
+                <span class="location">🍽 Table {{ order.table_number }}</span>
+            {% else %}
+                <span class="location">🏃 Pickup - {{ order.user.username|default:"Guest" }}</span>
+            {% endif %}
+        </div>
+
+        <ul class="order-items">
+            {% for item in order.items.all %}
+            <li>
+                <span class="qty">{{ item.quantity }}x</span>
+                <span class="name">{{ item.menu_item.name }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+
+        <div class="order-actions">
+            <form method="post" action="{% url 'update_order_status' order.id %}">
+                {% csrf_token %}
+                {% if order.status == 'pending' %}
+                    <button type="submit" name="status" value="preparing" class="action-btn btn-start">Start Preparing</button>
+                {% elif order.status == 'preparing' %}
+                    <button type="submit" name="status" value="delivered" class="action-btn btn-done">Mark Delivered</button>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+    {% empty %}
+    <div class="no-orders">
+        <p>No active orders. Time to clean the espresso machine! ☕</p>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+    .orders-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+    }
+
+    .order-card {
+        background: var(--card-glass);
+        border: 1px solid var(--border-glass);
+        border-radius: 12px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        border-left: 4px solid transparent;
+    }
+
+    .status-pending { border-left-color: var(--accent-red); }
+    .status-preparing { border-left-color: var(--accent-blue); }
+
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+        font-weight: bold;
+        font-size: 1.1rem;
+    }
+
+    .order-time { color: var(--text-secondary); font-size: 0.9rem; }
+
+    .order-meta {
+        margin-bottom: 15px;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        background: rgba(255,255,255,0.05);
+        padding: 8px;
+        border-radius: 4px;
+    }
+
+    .order-items {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 20px 0;
+        flex: 1;
+    }
+
+    .order-items li {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 8px;
+        font-size: 1rem;
+    }
+
+    .qty {
+        font-weight: bold;
+        color: var(--accent-blue);
+        min-width: 25px;
+    }
+
+    .action-btn {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        color: white;
+        transition: opacity 0.2s;
+    }
+
+    .btn-start { background: var(--accent-blue); }
+    .btn-done { background: var(--accent-green); }
+
+    .action-btn:hover { opacity: 0.9; }
+
+    .no-orders {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 50px;
+        color: var(--text-secondary);
+        font-size: 1.2rem;
+    }
+</style>
+{% endblock %}

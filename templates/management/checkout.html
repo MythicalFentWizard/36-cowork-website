@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block title %}Reception Checkout | Coworking Space{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Reception Checkout</h1>
+</div>
+
+<div class="checkout-container">
+    <!-- Search Section -->
+    <div class="search-section">
+        <form method="get" class="search-form">
+            <input type="text" name="q" placeholder="Search by Username..." value="{{ query|default:'' }}" class="search-input">
+            <button type="submit" class="search-btn">Search</button>
+        </form>
+    </div>
+
+    {% if search_user %}
+        <div class="bill-summary">
+            <h2 class="user-title">Bill for: <span style="color: var(--accent-blue);">{{ search_user.username }}</span></h2>
+            
+            <div class="bill-columns">
+                <!-- Bookings Column -->
+                <div class="bill-col">
+                    <h3>Unpaid Bookings</h3>
+                    <ul class="bill-list">
+                        {% for booking in unpaid_bookings %}
+                        <li>
+                            <div class="item-info">
+                                <span class="item-name">{{ booking.space.name }} ({{ booking.space.get_zone_display }})</span>
+                                <span class="item-date">{{ booking.start_time|date:"M d" }}</span>
+                            </div>
+                            <span class="item-price">{{ booking.space.pricing_plan.daily_rate }} T</span>
+                        </li>
+                        {% empty %}
+                        <li class="empty-msg">No unpaid bookings</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Cafe Orders Column -->
+                <div class="bill-col">
+                    <h3>Unpaid Cafe Orders</h3>
+                    <ul class="bill-list">
+                        {% for order in unpaid_orders %}
+                        <li>
+                            <div class="item-info">
+                                <span class="item-name">Order #{{ order.id }}</span>
+                                <span class="item-date">{{ order.created_at|date:"M d, H:i" }}</span>
+                            </div>
+                            <span class="item-price">{{ order.total_price }} T</span>
+                        </li>
+                        {% empty %}
+                        <li class="empty-msg">No unpaid orders</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="bill-total">
+                <span>Total Due:</span>
+                <span class="total-amount">{{ total_due }} T</span>
+            </div>
+
+            {% if total_due > 0 %}
+            <form method="post" action="{% url 'management:process_checkout' search_user.id %}">
+                {% csrf_token %}
+                <button type="submit" class="pay-btn">Mark as Paid (Complete Checkout)</button>
+            </form>
+            {% endif %}
+        </div>
+    {% elif query %}
+        <div class="no-user">
+            <p>User not found.</p>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .checkout-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .search-section {
+        margin-bottom: 40px;
+    }
+
+    .search-form {
+        display: flex;
+        gap: 10px;
+    }
+
+    .search-input {
+        flex: 1;
+        padding: 15px;
+        background: var(--card-glass);
+        border: 1px solid var(--border-glass);
+        color: white;
+        border-radius: 8px;
+        font-size: 1.1rem;
+    }
+
+    .search-btn {
+        padding: 0 30px;
+        background: var(--accent-blue);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .bill-summary {
+        background: var(--card-glass);
+        border: 1px solid var(--border-glass);
+        border-radius: 16px;
+        padding: 40px;
+        backdrop-filter: blur(10px);
+    }
+
+    .user-title {
+        margin-top: 0;
+        margin-bottom: 30px;
+        border-bottom: 1px solid var(--border-glass);
+        padding-bottom: 20px;
+    }
+
+    .bill-columns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        margin-bottom: 30px;
+    }
+
+    .bill-col h3 {
+        color: var(--text-secondary);
+        font-size: 1rem;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+    }
+
+    .bill-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .bill-list li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .item-info {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .item-name {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .item-date {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+    }
+
+    .item-price {
+        font-family: monospace;
+        font-size: 1.1rem;
+        color: var(--text-primary);
+    }
+
+    .empty-msg {
+        color: var(--text-secondary);
+        font-style: italic;
+    }
+
+    .bill-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(16, 185, 129, 0.1);
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+    }
+
+    .total-amount {
+        font-size: 2rem;
+        font-weight: bold;
+        color: var(--accent-green);
+    }
+
+    .pay-btn {
+        width: 100%;
+        padding: 18px;
+        background: var(--accent-green);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.2rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: filter 0.2s;
+    }
+
+    .pay-btn:hover {
+        filter: brightness(1.1);
+    }
+    
+    .no-user {
+        text-align: center;
+        color: var(--text-secondary);
+        padding: 40px;
+        background: var(--card-glass);
+        border-radius: 8px;
+    }
+</style>
+{% endblock %}
