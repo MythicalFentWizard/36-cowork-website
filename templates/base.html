@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Coworking Space{% endblock %}</title>
+    <!-- Vazirmatn Font for Persian Support -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <div class="brand">
+            <div class="logo-icon">🏢</div>
+            <span>WORKSPACE</span>
+        </div>
+        
+        <ul class="nav-links">
+            <li><a href="{% url 'management:floor_plan' %}" class="{% if request.resolver_match.url_name == 'floor_plan' %}active{% endif %}">Map View</a></li>
+            <li><a href="#">My Bookings</a></li>
+            <li><a href="{% url 'menu_list' %}" class="{% if request.resolver_match.url_name == 'menu_list' %}active{% endif %}">Cafe Menu</a></li>
+            <li><a href="#">Profile</a></li>
+        </ul>
+
+        <div class="user-profile">
+            {% if user.is_authenticated %}
+                <div class="user-avatar">{{ user.username|make_list|first|upper }}</div>
+                <div class="user-info">
+                    <span class="name">{{ user.username }}</span>
+                    <span class="status">Member</span>
+                </div>
+            {% else %}
+                <a href="{% url 'login' %}" class="login-btn">Log In</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="content-wrapper">
+        {% if messages %}
+        <div class="messages" style="margin-bottom: 20px;">
+            {% for message in messages %}
+                <div class="alert {{ message.tags }}" style="padding: 15px; border-radius: 4px; background: {% if message.tags == 'success' %}rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid #10b981;{% else %}rgba(239, 68, 68, 0.2); color: #ef4444; border: 1px solid #ef4444;{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Office Floor Plan | Coworking Space{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Office Floor Plan</h1>
+    <div class="legend">
+        <div class="legend-item"><span class="dot available"></span> Available</div>
+        <div class="legend-item"><span class="dot reserved"></span> Reserved</div>
+        <div class="legend-item"><span class="dot maintenance"></span> Zone B (Daily Only)</div>
+    </div>
+</div>
+
+<div class="floor-plan-container">
+    <div class="floor-grid">
+        <!-- Loop through DB spaces and place them on the grid -->
+        {% for space in spaces %}
+        <div class="space-unit {{ space.current_status }} zone-{{ space.zone }}"
+             style="grid-row: {{ space.grid_row }} / span {{ space.grid_row_span }};
+                    grid-column: {{ space.grid_col }} / span {{ space.grid_col_span }};"
+             onclick="window.location.href='{% url 'management:book_space' space.id %}'"
+             title="{{ space.name }}">
+            
+            <div class="space-content" style="display: flex; flex-direction: column; align-items: center;">
+                <span class="space-icon">
+                    {% if space.zone == 'private' %}🚪
+                    {% elif space.zone == 'long_table' %}💻
+                    {% elif space.zone == 'classroom' %}☕
+                    {% else %}🪑{% endif %}
+                </span>
+                <span class="space-label">{{ space.name }}</span>
+            </div>
+
+            <!-- Tooltip (Visible on Hover) -->
+            <div class="tooltip">
+                <strong>{{ space.name }}</strong>
+                <br>
+                <small>{{ space.get_zone_display }}</small>
+                <div class="price-tag">
+                    {% if space.pricing_plan %}
+                        {{ space.pricing_plan.daily_rate }} T / Day
+                    {% else %}
+                        -
+                    {% endif %}
+                </div>
+                {% if space.current_status == 'available' %}
+                    <div class="action-hint" style="font-size: 0.7rem; margin-top: 5px; color: #10b981;">Click to Book</div>
+                {% else %}
+                    <div class="action-hint locked" style="font-size: 0.7rem; margin-top: 5px; color: #ef4444;">Reserved</div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+        
+        <!-- Decoration: The Walls/Entrance (Static Elements) -->
+        <!-- Right Entrance/Stairs Area -->
+        <div class="wall-decoration" style="grid-row: 2 / span 4; grid-column: 13; background: #333; width: 20px;"></div>
+    </div>
+</div>
+{% endblock %}

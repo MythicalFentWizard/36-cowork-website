@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Book {{ space.name }} | Coworking Space{% endblock %}
+
+{% block content %}
+<div class="booking-container" style="max-width: 500px; margin: 50px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+    <h2>Book Space: {{ space.name }}</h2>
+    <p>Zone: {{ space.get_zone_display }}</p>
+    <p>Price: {{ space.pricing_plan.daily_rate }} T / day</p>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div style="margin-top: 20px;">
+            <button type="submit" style="background: #00796b; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; width: 100%;">
+                Confirm Booking
+            </button>
+            <a href="{% url 'management:floor_plan' %}" style="display: block; text-align: center; margin-top: 10px; color: #666; text-decoration: none;">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
