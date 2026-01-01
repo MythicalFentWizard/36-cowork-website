@@ -53,54 +53,50 @@
     <!-- Menu Content -->
     <main class="menu-sections">
         {% for category in categories %}
-        <section id="category-{{ category.id }}" class="menu-section" aria-labelledby="cat-title-{{ category.id }}">
-            <div class="section-header">
+        <section id="category-{{ category.id }}" class="menu-section">
+            <div class="section-header" onclick="toggleSection('{{ category.id }}')">
                 <h2 id="cat-title-{{ category.id }}">{{ category.name }}</h2>
                 <div class="header-line"></div>
+                <i class="fa-solid fa-chevron-down section-arrow"></i>
             </div>
 
-            <div class="items-grid">
-                {% for item in category.items.all %}
-                {% if item.is_available %}
-                <article class="menu-item-card fade-in-on-scroll">
-                    <!-- Icon Placeholder instead of Image -->
-                    <div class="card-icon-placeholder">
-                         <i class="fa-solid 
-                            {% if 'اسپرسو' in category.name or 'Espresso' in category.name %}fa-mug-hot
-                            {% elif 'قهوه' in category.name or 'Coffee' in category.name or 'نوشیدنی گرم' in category.name %}fa-coffee
-                            {% elif 'سرد' in category.name or 'Cold' in category.name or 'آیس' in category.name %}fa-glass-water
-                            {% elif 'شیک' in category.name or 'Shake' in category.name %}fa-blender
-                            {% elif 'کیک' in category.name or 'Cake' in category.name or 'دسر' in category.name %}fa-cake-candles
-                            {% elif 'صبحانه' in category.name or 'Breakfast' in category.name or 'املت' in category.name %}fa-egg
-                            {% elif 'ساندویچ' in category.name or 'Sandwich' in category.name or 'برگر' in category.name %}fa-burger
-                            {% elif 'پاستا' in category.name or 'Pasta' in category.name or 'غذا' in category.name %}fa-bowl-food
-                            {% elif 'چای' in category.name or 'Tea' in category.name or 'دمنوش' in category.name %}fa-mug-saucer
-                            {% else %}fa-utensils{% endif %}">
-                        </i>
-                        <div class="price-badge">
-                            {{ item.price }} <small>تومان</small>
-                        </div>
-                    </div>
-                    
-                    <div class="card-content">
-                        <div class="item-header">
-                            <h3 class="item-title">{{ item.name }}</h3>
+            <div class="section-body" id="body-{{ category.id }}">
+                <div class="items-grid">
+                    {% for item in category.items.all %}
+                    {% if item.is_available %}
+                    <article class="menu-item-card fade-in-on-scroll">
+                        <!-- Icon Placeholder instead of Image -->
+                        <div class="card-icon-placeholder">
+                             <i class="fa-solid 
+                                {% if 'اسپرسو' in category.name or 'Espresso' in category.name %}fa-mug-hot
+                                {% elif 'قهوه' in category.name or 'Coffee' in category.name or 'نوشیدنی گرم' in category.name %}fa-coffee
+                                {% elif 'سرد' in category.name or 'Cold' in category.name or 'آیس' in category.name %}fa-glass-water
+                                {% elif 'شیک' in category.name or 'Shake' in category.name %}fa-blender
+                                {% elif 'کیک' in category.name or 'Cake' in category.name or 'دسر' in category.name %}fa-cake-candles
+                                {% elif 'صبحانه' in category.name or 'Breakfast' in category.name or 'املت' in category.name %}fa-egg
+                                {% elif 'ساندویچ' in category.name or 'Sandwich' in category.name or 'برگر' in category.name %}fa-burger
+                                {% elif 'پاستا' in category.name or 'Pasta' in category.name or 'غذا' in category.name %}fa-bowl-food
+                                {% elif 'چای' in category.name or 'Tea' in category.name or 'دمنوش' in category.name %}fa-mug-saucer
+                                {% else %}fa-utensils{% endif %}">
+                            </i>
+                            <div class="price-badge">
+                                {{ item.price }} <small>تومان</small>
+                            </div>
                         </div>
                         
-                        {% if item.description %}
-                        <p class="item-desc">{{ item.description }}</p>
-                        {% endif %}
-
-                        <div class="card-actions">
-                            <!-- In-person only, so no add to cart needed strictly, but maybe 'Order' -> 'Tell Staff' interaction? 
-                                 The prompt said "remove cart since all order are in person". 
-                                 So I will remove the 'Add' button entirely or change it to just a visual indicator. 
-                                 Let's keep it simple and just show details. -->
+                        <div class="card-content">
+                            <div class="item-header">
+                                <h3 class="item-title">{{ item.name }}</h3>
+                            </div>
+                            
+                            {% if item.description %}
+                            <p class="item-desc">{{ item.description }}</p>
+                            {% endif %}
                         </div>
-                    </div>
-                </article>
-                {% endif %}
-                {% endfor %}
+                    </article>
+                    {% endif %}
+                    {% endfor %}
+                </div>
             </div>
         </section>
         {% endfor %}
@@ -122,12 +118,19 @@
         --nav-height: 70px;
     }
 
+    /* --- Page Layout Overrides --- */
+    /* Remove default padding from the wrapper for this page to allow full-width hero */
+    .content-wrapper {
+        padding: 0 !important;
+    }
+
     .cafe-menu-wrapper {
         font-family: 'Vazirmatn', sans-serif;
         background-color: var(--dark-bg);
         color: var(--text-main);
         min-height: 100vh;
         padding-bottom: 80px;
+        /* Removed negative margins */
     }
 
     /* --- Hero Section --- */
@@ -175,71 +178,85 @@
         color: #e2e8f0;
     }
 
-    /* --- Sticky Nav --- */
+    /* --- Sticky Nav (Redesigned) --- */
     .category-nav {
         position: sticky;
-        top: 0;
-        background: rgba(15, 23, 42, 0.95); /* Dark bg */
-        backdrop-filter: blur(10px);
+        top: 0; /* Consistent top sticking */
+        background: rgba(15, 23, 42, 0.75); /* Deep glass */
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
         z-index: 100;
-        border-bottom: 1px solid rgba(255,255,255,0.1);
-        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+        box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.3);
     }
 
     .nav-container {
         overflow-x: auto;
         white-space: nowrap;
-        padding: 10px 0;
-        /* Visible Scrollbar */
-        scrollbar-width: thin;
-        scrollbar-color: var(--primary-color) var(--card-bg);
+        padding: 15px 0;
+        
+        /* Hide Scrollbar */
+        scrollbar-width: none; 
+        -ms-overflow-style: none;
+        
+        /* Fade edges */
+        mask-image: linear-gradient(to left, transparent, black 20px, black 95%, transparent);
+        -webkit-mask-image: linear-gradient(to left, transparent, black 20px, black 95%, transparent);
     }
     
     .nav-container::-webkit-scrollbar {
-        height: 6px;
-    }
-    
-    .nav-container::-webkit-scrollbar-track {
-        background: var(--card-bg);
-    }
-    
-    .nav-container::-webkit-scrollbar-thumb {
-        background-color: var(--primary-color);
-        border-radius: 10px;
+        display: none; 
     }
 
     .nav-list {
         display: inline-flex;
-        padding: 0 20px;
+        padding: 0 25px; /* More padding due to mask */
         margin: 0;
         list-style: none;
-        gap: 15px;
+        gap: 12px;
     }
 
     .nav-link {
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 8px 16px;
-        background: rgba(255,255,255,0.05);
+        padding: 10px 24px;
         color: var(--text-muted);
-        border-radius: 20px;
+        background: transparent;
+        border-radius: 100px;
         text-decoration: none;
-        transition: all 0.3s ease;
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        font-size: 0.95rem;
+        font-weight: 500;
         border: 1px solid transparent;
-        font-size: 0.9rem;
     }
 
-    .nav-link i { font-size: 1.1em; }
+    .nav-link i { 
+        font-size: 1.1em;
+        transition: transform 0.3s ease;
+    }
 
-    .nav-link:hover, .nav-link.active {
-        background: var(--primary-color);
+    .nav-link:hover {
         color: #fff;
-        font-weight: bold;
-        transform: scale(1.05);
+        background: rgba(255,255,255,0.05);
+        border-color: rgba(255,255,255,0.1);
     }
     
-    .nav-link.active i { color: #fff; }
+    .nav-link:hover i {
+        transform: scale(1.1);
+    }
+
+    .nav-link.active {
+        background: var(--primary-color);
+        color: #fff;
+        box-shadow: 0 5px 15px rgba(212, 163, 115, 0.4);
+        border-color: transparent;
+        transform: translateY(-2px);
+    }
+    
+    .nav-link.active i {
+        transform: rotate(-10deg);
+    }
 
     /* --- Menu Sections --- */
     .menu-sections {
@@ -249,35 +266,76 @@
     }
 
     .menu-section {
-        margin-bottom: 50px;
+        margin-bottom: 20px;
         scroll-margin-top: calc(var(--nav-height) + 20px);
+        background: rgba(30, 41, 59, 0.3);
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,0.05);
     }
 
     .section-header {
         display: flex;
         align-items: center;
         gap: 15px;
-        margin-bottom: 25px;
+        padding: 20px;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+
+    .section-header:hover {
+        background: rgba(255,255,255,0.02);
     }
 
     .section-header h2 {
         margin: 0;
-        font-size: 1.8rem;
+        font-size: 1.4rem;
         color: var(--primary-color);
         white-space: nowrap;
+        pointer-events: none;
     }
 
     .header-line {
         flex: 1;
         height: 2px;
         background: linear-gradient(to left, rgba(255,255,255,0.1), transparent);
+        pointer-events: none;
     }
 
-    /* --- Grid & Cards --- */
+    .section-arrow {
+        color: var(--text-muted);
+        transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        font-size: 1.2rem;
+    }
+
+    /* Bouncy Accordion Animation */
+    .section-body {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); /* Bounce effect */
+    }
+
+    .section-body.open {
+        grid-template-rows: 1fr;
+    }
+    
+    /* When open, rotate arrow */
+    .section-header.active .section-arrow {
+        transform: rotate(180deg);
+        color: var(--primary-color);
+    }
+
+    /* Inner wrapper for grid-template-rows trick */
+    .section-body > .items-grid {
+        overflow: hidden;
+    }
+    
+    /* Grid & Cards */
     .items-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
         gap: 25px;
+        padding: 0 20px 20px 20px; /* Padding inside the collapsed area */
     }
 
     .menu-item-card {
@@ -363,12 +421,40 @@
 </style>
 
 <script>
+// Global Toggle Function
+function toggleSection(categoryId, skipAnimation = false) {
+    const body = document.getElementById(`body-${categoryId}`);
+    const header = document.querySelector(`#category-${categoryId} .section-header`);
+    
+    // Toggle current
+    const isOpen = body.classList.contains('open');
+
+    if (skipAnimation) {
+        body.style.transition = 'none';
+    }
+
+    if (!isOpen) {
+        body.classList.add('open');
+        header.classList.add('active');
+    } else if (!skipAnimation) { 
+        // Only allow closing if not skipping animation (nav click always opens)
+        body.classList.remove('open');
+        header.classList.remove('active');
+    }
+    
+    if (skipAnimation) {
+        // Force reflow
+        body.offsetHeight; 
+        setTimeout(() => {
+            body.style.transition = '';
+        }, 50);
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
-    // Identify the scrollable container
-    // Since base.html defines .content-wrapper with overflow-y: auto, we must scroll that.
     const scrollContainer = document.querySelector('.content-wrapper') || window;
 
-    // 1. Intersection Observer for Fade-in Animations
+    // 1. Intersection Observer for Fade-in Animations (Keep this)
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
@@ -382,63 +468,86 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.querySelectorAll('.fade-in-on-scroll').forEach(el => observer.observe(el));
 
-    // 2. Active Link Spy
-    const sections = document.querySelectorAll('.menu-section');
+    // 2. Nav Link Handlers
     const navLinks = document.querySelectorAll('.nav-link');
     
-    const removeActive = () => navLinks.forEach(l => l.classList.remove('active'));
-
-    const spyObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const id = entry.target.getAttribute('id');
-                removeActive();
-                const activeLink = document.querySelector(`.nav-link[href="#${id}"]`);
-                if (activeLink) {
-                    activeLink.classList.add('active');
-                    activeLink.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-                }
-            }
-        });
-    }, { 
-        root: scrollContainer === window ? null : scrollContainer,
-        rootMargin: '-20% 0px -60% 0px' 
-    }); 
-
-    sections.forEach(sec => spyObserver.observe(sec));
-
-    // 3. Smooth Scroll for Category Links
-    document.querySelectorAll('.nav-link').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
+    navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
             e.preventDefault();
-            const targetId = this.getAttribute('href').substring(1);
-            const targetSec = document.getElementById(targetId);
             
-            if (targetSec && scrollContainer) {
-                const navHeight = 80; // slightly more for safety
+            // Highlight this link
+            navLinks.forEach(l => l.classList.remove('active'));
+            link.classList.add('active');
+            
+            // Get Target ID
+            const targetIdStr = link.getAttribute('href').replace('#category-', '');
+            const targetSection = document.getElementById(`category-${targetIdStr}`);
+            const targetBody = document.getElementById(`body-${targetIdStr}`);
+            const targetHeader = targetSection.querySelector('.section-header');
+            
+            // Close others
+            document.querySelectorAll('.section-body').forEach(el => {
+                if(el.id !== `body-${targetIdStr}`) el.classList.remove('open');
+            });
+            document.querySelectorAll('.section-header').forEach(el => {
+                if(el !== targetHeader) el.classList.remove('active');
+            });
+            
+            // Open Target Instantly (No Bounce for accurate calc)
+            if (targetBody) {
+                targetBody.style.transition = 'none';
+                targetBody.classList.add('open');
+                if (targetHeader) targetHeader.classList.add('active');
                 
-                // Calculate position relative to the scroll container
-                // element.offsetTop is relative to offsetParent. 
-                // If .content-wrapper is positioned (relative/absolute), offsetTop works well.
-                // But .content-wrapper might not be the offsetParent if there are other positioned elements.
+                // Force reflow to ensure dimensions are updated immediately
+                void targetBody.offsetHeight; 
                 
-                // Let's use getBoundingClientRect logic adjusted for container scroll
-                const containerRect = scrollContainer === window ? { top: 0 } : scrollContainer.getBoundingClientRect();
-                const targetRect = targetSec.getBoundingClientRect();
+                // Restore transition after a delay (so manual closing later still bounces)
+                setTimeout(() => {
+                    targetBody.style.transition = '';
+                }, 100);
+            }
+            
+            // Scroll Logic
+            if (targetSection && scrollContainer) {
+                const containerHeight = scrollContainer === window ? window.innerHeight : scrollContainer.clientHeight;
+                const containerRectTop = scrollContainer === window ? 0 : scrollContainer.getBoundingClientRect().top;
+                const targetRect = targetSection.getBoundingClientRect();
                 const currentScroll = scrollContainer === window ? window.scrollY : scrollContainer.scrollTop;
                 
-                // Position of target relative to the visible top of container
-                const relativeTop = targetRect.top - containerRect.top;
+                const navHeight = 120; // Space for sticky header
                 
-                const scrollPos = currentScroll + relativeTop - navHeight;
+                let scrollPos;
+                
+                // Smart Scroll:
+                // If section is TALLER than viewport, align TOP (so we see the start).
+                // If section is SHORTER than viewport, align BOTTOM (so we see the whole thing).
+                if (targetRect.height > (containerHeight - navHeight)) {
+                    // Align Top
+                    const targetTopRelative = targetRect.top - containerRectTop;
+                    scrollPos = currentScroll + targetTopRelative - navHeight;
+                } else {
+                    // Align Bottom (per user request for smaller sections)
+                    const targetBottomRelative = targetRect.bottom - containerRectTop;
+                    scrollPos = currentScroll + targetBottomRelative - containerHeight + 20; 
+                }
 
                 scrollContainer.scrollTo({
                     top: scrollPos,
-                    behavior: "smooth"
+                    behavior: "auto"
                 });
             }
         });
     });
+    
+    // Open the first section by default
+    const firstSection = document.querySelector('.section-body');
+    const firstHeader = document.querySelector('.section-header');
+    if(firstSection) firstSection.classList.add('open');
+    if(firstHeader) firstHeader.classList.add('active');
+    
+    const firstLink = document.querySelector('.nav-link');
+    if(firstLink) firstLink.classList.add('active');
 });
 </script>
 {% endblock %}

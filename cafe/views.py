@@ -1,6 +1,7 @@
 from rest_framework import viewsets, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from django.contrib.auth.decorators import login_required
 from .models import MenuCategory, MenuItem, CafeOrder
 from .serializers import MenuCategorySerializer, MenuItemSerializer, CafeOrderSerializer
 

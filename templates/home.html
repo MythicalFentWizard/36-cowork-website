@@ -3,6 +3,18 @@
 {% block title %}نقشه فضا | فضای کار اشتراکی{% endblock %}
 
 {% block content %}
+<style>
+    .content-wrapper {
+        padding: 0 !important;
+    }
+    .dashboard-header {
+        padding: 20px 30px;
+        margin-bottom: 0;
+        background: var(--sidebar-bg);
+        border-bottom: 1px solid var(--border-glass);
+    }
+</style>
+
 <div class="dashboard-header">
     <h1>نقشه فضا</h1>
     <div class="legend">
@@ -53,8 +65,6 @@
         </div>
         {% endfor %}
         
-        <!-- Decoration: The Walls/Entrance (Static Elements) -->
-        <div class="wall-decoration" style="grid-row: 2 / span 4; grid-column: 13; background: #94a3b8; width: 20px;"></div>
     </div>
 </div>
 
@@ -141,6 +151,97 @@
     // Close on outside click
     document.getElementById('bookingModal').addEventListener('click', function(e) {
         if (e.target === this) closeModal();
+    });
+
+    /* --- Pan & Zoom Logic --- */
+    document.addEventListener('DOMContentLoaded', () => {
+        const container = document.querySelector('.floor-plan-container');
+        const grid = document.querySelector('.floor-grid');
+        
+        let scale = 0.6; // Start zoomed out slightly to fit
+        let panning = false;
+        
+        // Initial centering (approx)
+        let pointX = (container.clientWidth - (12 * 72)) / 2;
+        let pointY = (container.clientHeight - (24 * 60)) / 2;
+        
+        let start = { x: 0, y: 0 };
+
+        // Constants for bounds
+        const GRID_W = 12 * 72; // 864px
+        const GRID_H = 24 * 60; // 1440px
+        const BOUND_FACTOR = 0.5; // Allow panning until half the map is off screen
+
+        function updateTransform() {
+            // Apply constraints
+            const minX = container.clientWidth - (GRID_W * scale) - (GRID_W * 0.15 * scale);
+            const maxX = (GRID_W * 0.15 * scale);
+            
+            const minY = container.clientHeight - (GRID_H * scale) - (GRID_H * 0.15 * scale);
+            const maxY = (GRID_H * 0.15 * scale);
+            
+            // Allow more freedom if map is smaller than container
+            if (GRID_W * scale < container.clientWidth) {
+               // Center alignment force? Or just loose bounds?
+            }
+
+            // Simple Clamping to prevent losing the map
+            // pointX = Math.min(Math.max(pointX, minX), maxX);
+            // pointY = Math.min(Math.max(pointY, minY), maxY);
+
+            grid.style.transform = `translate(${pointX}px, ${pointY}px) scale(${scale})`;
+        }
+
+        updateTransform();
+
+        // Zoom (Wheel)
+        container.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            
+            const rect = container.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+
+            const xs = (mouseX - pointX) / scale;
+            const ys = (mouseY - pointY) / scale;
+            
+            const delta = -e.deltaY;
+            (delta > 0) ? (scale *= 1.1) : (scale /= 1.1);
+            
+            // Limit Zoom
+            scale = Math.min(Math.max(0.2, scale), 4);
+            
+            pointX = mouseX - xs * scale;
+            pointY = mouseY - ys * scale;
+
+            updateTransform();
+        });
+
+        // Pan (Mouse/Touch)
+        container.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            start = { x: e.clientX - pointX, y: e.clientY - pointY };
+            panning = true;
+            container.style.cursor = 'grabbing';
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!panning) return;
+            e.preventDefault();
+            pointX = e.clientX - start.x;
+            pointY = e.clientY - start.y;
+            updateTransform();
+        });
+
+        window.addEventListener('mouseup', () => {
+            if(panning) {
+                panning = false;
+                container.style.cursor = 'grab';
+            }
+        });
+        
+        // Touch Support (Basic)
+        // ... (Optional: Add touch logic if needed, but Mouse events cover basics)
     });
 </script>
 
